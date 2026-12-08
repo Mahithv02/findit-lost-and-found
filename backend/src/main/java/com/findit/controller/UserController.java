@@ -2,83 +2,80 @@
 package com.findit.controller;
 
 import com.findit.entity.User;
-import com.findit.repository.UserRepository;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import com.findit.dto.RegisterUserRequest;
+import com.findit.service.UserService;
+import java.util.List;
+import com.findit.dto.UserResponse;
 
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
 
-    private final UserRepository userRepository;
+    private final UserService userService;
 
-    public UserController(UserRepository userRepository) {
-        this.userRepository = userRepository;
-    }
+  public UserController(
+        UserService userService) 
+        {
+            this.userService = userService;
+        }
 
+   
+    
     @PostMapping
-    public ResponseEntity<User> createUser(@Valid @RequestBody User user) {
+    public ResponseEntity<UserResponse> createUser(
+            @Valid @RequestBody RegisterUserRequest request) {
 
-        User savedUser = userRepository.save(user);
+        UserResponse savedUser = userService.registerUser(request);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(savedUser);
     }
 
-
     @GetMapping
-    public ResponseEntity<java.util.List<User>> getAllUsers() {
+    public ResponseEntity<List<UserResponse>> getAllUsers() {
 
-        java.util.List<User> users = userRepository.findAll();
+        List<UserResponse> users = userService.getAllUsers();
 
         return ResponseEntity.ok(users);
     }
 
 
-    @GetMapping("/{id}")
-    public ResponseEntity<User> getUserById(@PathVariable Long id) {
 
-        return userRepository.findById(id)
+    @GetMapping("/{id}")
+    public ResponseEntity<UserResponse> getUserById(
+            @PathVariable Long id) {
+
+        return userService.getUserById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
             
     @PutMapping("/{id}")
-    public ResponseEntity<User> updateUser(
+    public ResponseEntity<UserResponse> updateUser(
             @PathVariable Long id,
-          @Valid @RequestBody User updatedUser) {
+            @RequestBody User updatedUser) {
 
-        return userRepository.findById(id)
-                .map(existingUser -> {
-
-                    existingUser.setName(updatedUser.getName());
-                    existingUser.setEmail(updatedUser.getEmail());
-
-                    User savedUser = userRepository.save(existingUser);
-
-                    return ResponseEntity.ok(savedUser);
-                })
+        return userService.updateUser(id, updatedUser)
+                .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
-
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
 
-        if (!userRepository.existsById(id)) {
-            return ResponseEntity.notFound().build();
+        boolean deleted = userService.deleteUser(id);
+
+        if (deleted) {
+            return ResponseEntity.noContent().build();
         }
 
-        userRepository.deleteById(id);
-
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.notFound().build();
     }
-
-
-
 
 }

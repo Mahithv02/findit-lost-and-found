@@ -1,0 +1,94 @@
+
+package com.findit.service;
+
+import java.util.List;
+import com.findit.dto.RegisterUserRequest;
+import com.findit.entity.User;
+import com.findit.repository.UserRepository;
+import java.util.Optional;
+import com.findit.dto.UserResponse;
+import org.springframework.stereotype.Service;
+import java.util.stream.Collectors;
+
+@Service
+public class UserService {
+
+    private final UserRepository userRepository;
+
+    public UserService(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
+
+   
+    public UserResponse registerUser(RegisterUserRequest request) {
+
+        User user = new User(
+                request.getName(),
+                request.getEmail()
+        );
+
+        User savedUser = userRepository.save(user);
+
+        return new UserResponse(
+                savedUser.getId(),
+                savedUser.getName(),
+                savedUser.getEmail()
+        );
+    }
+
+
+   public List<UserResponse> getAllUsers() {
+
+    return userRepository.findAll()
+            .stream()
+            .map(user -> new UserResponse(
+                    user.getId(),
+                    user.getName(),
+                    user.getEmail()
+            ))
+            .toList();
+}
+
+    public Optional<UserResponse> getUserById(Long id) {
+
+        return userRepository.findById(id)
+                .map(user -> new UserResponse(
+                        user.getId(),
+                        user.getName(),
+                        user.getEmail()
+                ));
+    }
+
+
+    public Optional<UserResponse> updateUser(
+        Long id,
+        User updatedUser) {
+
+    return userRepository.findById(id)
+            .map(existingUser -> {
+
+                existingUser.setName(updatedUser.getName());
+                existingUser.setEmail(updatedUser.getEmail());
+
+                User savedUser = userRepository.save(existingUser);
+
+                return new UserResponse(
+                        savedUser.getId(),
+                        savedUser.getName(),
+                        savedUser.getEmail()
+                );
+            });
+}
+
+        public boolean deleteUser(Long id) {
+
+        if (!userRepository.existsById(id)) {
+            return false;
+        }
+
+        userRepository.deleteById(id);
+
+        return true;
+    }
+
+}
