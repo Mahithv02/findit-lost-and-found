@@ -4,7 +4,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-
 import java.util.Map;
 
 @RestControllerAdvice
@@ -22,4 +21,17 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.BAD_REQUEST)
                 .body(response);
     }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+        public ResponseEntity<Map<String, String>> handleInvalidCredentials(
+                InvalidCredentialsException exception) {
+
+        Map<String, String> error = Map.of(
+                "error", "Invalid email or password"
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.UNAUTHORIZED)
+                .body(error);
+        }
 }

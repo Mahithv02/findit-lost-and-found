@@ -10,6 +10,12 @@ import com.findit.dto.RegisterUserRequest;
 import com.findit.service.UserService;
 import java.util.List;
 import com.findit.dto.UserResponse;
+import com.findit.dto.LoginRequest;
+import com.findit.dto.LoginResponse;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.security.core.Authentication;
+import com.findit.dto.UpdateProfileRequest;
 
 @RestController
 @RequestMapping("/api/users")
@@ -36,6 +42,15 @@ public class UserController {
                 .body(savedUser);
     }
 
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponse> loginUser(
+            @Valid @RequestBody LoginRequest request) {
+
+        LoginResponse response = userService.loginUser(request);
+
+        return ResponseEntity.ok(response);
+    }
+
     @GetMapping
     public ResponseEntity<List<UserResponse>> getAllUsers() {
 
@@ -44,38 +59,42 @@ public class UserController {
         return ResponseEntity.ok(users);
     }
 
+    @GetMapping("/me")
+    public ResponseEntity<UserResponse> getMyProfile(
+            Authentication authentication) {
 
+        String email = authentication.getName();
 
-    @GetMapping("/{id}")
-    public ResponseEntity<UserResponse> getUserById(
-            @PathVariable Long id) {
+        UserResponse response =
+                userService.getUserByEmail(email);
 
-        return userService.getUserById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(response);
     }
 
-            
-    @PutMapping("/{id}")
-    public ResponseEntity<UserResponse> updateUser(
-            @PathVariable Long id,
-            @RequestBody User updatedUser) {
+    @PutMapping("/me")
+    public ResponseEntity<UserResponse> updateMyProfile(
+            Authentication authentication,
+            @Valid @RequestBody UpdateProfileRequest request) {
 
-        return userService.updateUser(id, updatedUser)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        String email = authentication.getName();
+
+        UserResponse response = userService.updateMyProfile(
+                email,
+                request.getName()
+        );
+
+        return ResponseEntity.ok(response);
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
+    @DeleteMapping("/me")
+    public ResponseEntity<Void> deleteMyAccount(
+            Authentication authentication) {
 
-        boolean deleted = userService.deleteUser(id);
+        String email = authentication.getName();
 
-        if (deleted) {
-            return ResponseEntity.noContent().build();
-        }
+        userService.deleteMyAccount(email);
 
-        return ResponseEntity.notFound().build();
+        return ResponseEntity.noContent().build();
     }
 
 }

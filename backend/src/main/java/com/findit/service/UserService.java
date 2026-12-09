@@ -12,6 +12,8 @@ import java.util.stream.Collectors;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import com.findit.dto.LoginRequest;
 import com.findit.dto.LoginResponse;
+import com.findit.exception.InvalidCredentialsException;
+import com.findit.service.JwtService;
 
 @Service
 public class UserService {
@@ -20,19 +22,25 @@ public class UserService {
 
     private final PasswordEncoder passwordEncoder;
 
-    public UserService(
+    private final JwtService jwtService;
+
+   public UserService(
         UserRepository userRepository,
-        PasswordEncoder passwordEncoder) {
+        PasswordEncoder passwordEncoder,
+        JwtService jwtService) {
 
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
-    public LoginResponse loginUser(LoginRequest request) {
+    
+public LoginResponse loginUser(LoginRequest request) {
 
     User user = userRepository.findByEmail(request.getEmail())
             .orElseThrow(() ->
-                    new IllegalArgumentException("Invalid email or password"));
+                    new InvalidCredentialsException(
+                            "Invalid email or password"));
 
     boolean passwordMatches = passwordEncoder.matches(
             request.getPassword(),
@@ -40,16 +48,22 @@ public class UserService {
     );
 
     if (!passwordMatches) {
-        throw new IllegalArgumentException("Invalid email or password");
+        throw new InvalidCredentialsException(
+                "Invalid email or password");
     }
+
+    String token = jwtService.generateToken(user.getEmail());
 
     return new LoginResponse(
             "Login successful",
             user.getId(),
             user.getName(),
-            user.getEmail()
+            user.getEmail(),
+            token
     );
 }
+
+    
   
     public UserResponse registerUser(RegisterUserRequest request) {
 
@@ -127,4 +141,46 @@ public class UserService {
         return true;
     }
 
+    public UserResponse getUserByEmail(String email) {
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("User not found"));
+
+        return new UserResponse(
+                user.getId(),
+                user.getName(),
+                user.getEmail()
+        );
+    }
+
+    public UserResponse updateMyProfile(
+        String email,
+        String name) {
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("User not found"));
+
+        user.setName(name);
+
+        User updatedUser = userRepository.save(user);
+
+        return new UserResponse(
+                updatedUser.getId(),
+                updatedUser.getName(),
+                updatedUser.getEmail()
+        );
+    }
+    
+    public boolean deleteMyAccount(String email) {
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("User not found"));
+
+        userRepository.delete(user);
+
+        return true;
+    }
 }
