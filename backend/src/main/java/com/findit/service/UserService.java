@@ -9,23 +9,59 @@ import java.util.Optional;
 import com.findit.dto.UserResponse;
 import org.springframework.stereotype.Service;
 import java.util.stream.Collectors;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import com.findit.dto.LoginRequest;
+import com.findit.dto.LoginResponse;
 
 @Service
 public class UserService {
 
     private final UserRepository userRepository;
 
-    public UserService(UserRepository userRepository) {
+    private final PasswordEncoder passwordEncoder;
+
+    public UserService(
+        UserRepository userRepository,
+        PasswordEncoder passwordEncoder) {
+
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
-   
+    public LoginResponse loginUser(LoginRequest request) {
+
+    User user = userRepository.findByEmail(request.getEmail())
+            .orElseThrow(() ->
+                    new IllegalArgumentException("Invalid email or password"));
+
+    boolean passwordMatches = passwordEncoder.matches(
+            request.getPassword(),
+            user.getPassword()
+    );
+
+    if (!passwordMatches) {
+        throw new IllegalArgumentException("Invalid email or password");
+    }
+
+    return new LoginResponse(
+            "Login successful",
+            user.getId(),
+            user.getName(),
+            user.getEmail()
+    );
+}
+  
     public UserResponse registerUser(RegisterUserRequest request) {
 
-        User user = new User(
-                request.getName(),
-                request.getEmail()
-        );
+      User user = new User(
+        request.getName(),
+        request.getEmail(),
+        passwordEncoder.encode(request.getPassword())
+    );
+
+    if (userRepository.existsByEmail(request.getEmail())) {
+        throw new IllegalArgumentException("Email is already registered");
+    }
 
         User savedUser = userRepository.save(user);
 
