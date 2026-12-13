@@ -4,6 +4,9 @@ package com.findit.controller;
 import com.findit.dto.CreateItemRequest;
 import com.findit.dto.ItemResponse;
 import com.findit.service.ItemService;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import jakarta.validation.Valid;
 
@@ -12,6 +15,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import com.findit.dto.UpdateItemRequest;
+import org.springframework.web.bind.annotation.DeleteMapping;
 
 @RestController
 @RequestMapping("/api/items")
@@ -64,5 +69,32 @@ public class ItemController {
                 itemService.getMyItems(email);
 
         return ResponseEntity.ok(items);
+    }
+
+
+    @PutMapping("/{id}")
+    public ResponseEntity<ItemResponse> updateItem(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateItemRequest request,
+            Authentication authentication) {
+
+        String email = authentication.getName();
+
+        ItemResponse updatedItem =
+                itemService.updateItem(id, request, email);
+
+        return ResponseEntity.ok(updatedItem);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteItem(
+            @PathVariable Long id,
+            Authentication authentication) {
+
+        String email = authentication.getName();
+
+        itemService.deleteItem(id, email);
+
+        return ResponseEntity.noContent().build();
     }
 }

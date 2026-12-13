@@ -11,6 +11,7 @@ import com.findit.repository.UserRepository;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import java.util.List;
+import com.findit.dto.UpdateItemRequest;
 
 import java.util.List;
 
@@ -99,4 +100,33 @@ public class ItemService {
                 item.getCreatedAt()
         );
     }
+
+
+    public ItemResponse updateItem(Long id, UpdateItemRequest request, String email) {
+
+        Item item = itemRepository.findByIdAndUser_Email(id, email)
+                .orElseThrow(() -> new IllegalArgumentException("Item not found"));
+
+        item.setTitle(request.getTitle());
+        item.setDescription(request.getDescription());
+        item.setCategory(request.getCategory());
+        item.setLocation(request.getLocation());
+        item.setEventDate(request.getEventDate());
+        item.setColor(request.getColor());
+
+        Item updatedItem = itemRepository.save(item);
+
+        return mapToResponse(updatedItem);
+    }
+
+
+    public void deleteItem(Long id, String email) {
+
+        Item item = itemRepository.findByIdAndUser_Email(id, email)
+                .orElseThrow(() -> new IllegalArgumentException("Item not found"));
+
+        itemRepository.delete(item);
+    }
+
+
 }
