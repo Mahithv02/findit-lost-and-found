@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import com.findit.dto.UpdateItemRequest;
-
+import com.findit.exception.ResourceNotFoundException;
 import java.util.List;
 
 @Service
@@ -105,8 +105,7 @@ public class ItemService {
     public ItemResponse updateItem(Long id, UpdateItemRequest request, String email) {
 
         Item item = itemRepository.findByIdAndUser_Email(id, email)
-                .orElseThrow(() -> new IllegalArgumentException("Item not found"));
-
+               .orElseThrow(() -> new ResourceNotFoundException("Item not found"));
         item.setTitle(request.getTitle());
         item.setDescription(request.getDescription());
         item.setCategory(request.getCategory());
@@ -123,10 +122,10 @@ public class ItemService {
     public void deleteItem(Long id, String email) {
 
         Item item = itemRepository.findByIdAndUser_Email(id, email)
-                .orElseThrow(() -> new IllegalArgumentException("Item not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Item not found"));
 
         itemRepository.delete(item);
     }
 
-
+    
 }
