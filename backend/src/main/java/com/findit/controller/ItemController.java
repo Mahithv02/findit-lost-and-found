@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import com.findit.dto.UpdateItemRequest;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import com.findit.entity.ItemType;
 
 @RestController
 @RequestMapping("/api/items")
@@ -97,4 +99,22 @@ public class ItemController {
 
         return ResponseEntity.noContent().build();
     }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<ItemResponse>> searchItems(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) ItemType type,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) String location) {
+
+        List<ItemResponse> items = itemService.searchItems(
+                keyword,
+                type,
+                category,
+                location
+        );
+
+        return ResponseEntity.ok(items);
+    }
+
 }
