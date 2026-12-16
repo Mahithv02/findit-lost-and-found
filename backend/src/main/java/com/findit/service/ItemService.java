@@ -15,7 +15,8 @@ import com.findit.specification.ItemSpecification;
 
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import java.util.List;
 
 @Service
@@ -58,14 +59,10 @@ public class ItemService {
         return mapToResponse(savedItem);
     }
 
-    // Get all items
-    public List<ItemResponse> getAllItems() {
-
-        return itemRepository.findAll()
-                .stream()
-                .map(this::mapToResponse)
-                .toList();
-    }
+   public Page<ItemResponse> getAllItems(Pageable pageable) {
+    return itemRepository.findAll(pageable)
+            .map(this::mapToResponse);
+}
 
     // Get item by ID
     public ItemResponse getItemById(Long id) {
@@ -137,11 +134,12 @@ public class ItemService {
     }
 
     // Combined search with optional filters
-    public List<ItemResponse> searchItems(
-            String keyword,
-            ItemType type,
-            String category,
-            String location) {
+    public Page<ItemResponse> searchItems(
+        String keyword,
+        ItemType type,
+        String category,
+        String location,
+        Pageable pageable) {
 
         Specification<Item> specification = Specification
                 .where(ItemSpecification.hasKeyword(keyword))
@@ -149,9 +147,7 @@ public class ItemService {
                 .and(ItemSpecification.hasCategory(category))
                 .and(ItemSpecification.hasLocation(location));
 
-        return itemRepository.findAll(specification)
-                .stream()
-                .map(this::mapToResponse)
-                .toList();
+        return itemRepository.findAll(specification, pageable)
+         .map(this::mapToResponse);
     }
 }

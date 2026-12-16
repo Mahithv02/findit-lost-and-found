@@ -19,6 +19,10 @@ import com.findit.dto.UpdateItemRequest;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import com.findit.entity.ItemType;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 
 @RestController
 @RequestMapping("/api/items")
@@ -44,13 +48,18 @@ public class ItemController {
                 .status(HttpStatus.CREATED)
                 .body(response);
     }
+
     @GetMapping
-    public ResponseEntity<List<ItemResponse>> getAllItems() {
+    public Page<ItemResponse> getAllItems(
+            @PageableDefault(
+                    page = 0,
+                    size = 5,
+                    sort = "createdAt",
+                    direction = Sort.Direction.DESC
+            ) Pageable pageable) {
 
-        List<ItemResponse> items = itemService.getAllItems();
-
-        return ResponseEntity.ok(items);
-    }
+        return itemService.getAllItems(pageable);
+}
 
     @GetMapping("/{id}")
     public ResponseEntity<ItemResponse> getItemById(
@@ -101,20 +110,20 @@ public class ItemController {
     }
 
     @GetMapping("/search")
-    public ResponseEntity<List<ItemResponse>> searchItems(
+    public Page<ItemResponse> searchItems(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) ItemType type,
             @RequestParam(required = false) String category,
-            @RequestParam(required = false) String location) {
+            @RequestParam(required = false) String location,
+            @PageableDefault(
+                    page = 0,
+                    size = 5,
+                    sort = "createdAt",
+                    direction = Sort.Direction.DESC
+            ) Pageable pageable) {
 
-        List<ItemResponse> items = itemService.searchItems(
-                keyword,
-                type,
-                category,
-                location
-        );
-
-        return ResponseEntity.ok(items);
+        return itemService.searchItems(
+                keyword, type, category, location, pageable);
     }
 
 }
