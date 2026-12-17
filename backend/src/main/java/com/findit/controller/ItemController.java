@@ -23,6 +23,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import com.findit.dto.ItemMatchResponse;
+import com.findit.matching.ItemMatchingService;
 
 @RestController
 @RequestMapping("/api/items")
@@ -30,8 +32,14 @@ public class ItemController {
 
     private final ItemService itemService;
 
-    public ItemController(ItemService itemService) {
+    private final ItemMatchingService itemMatchingService;
+
+    public ItemController(
+        ItemService itemService,
+        ItemMatchingService itemMatchingService) {
+
         this.itemService = itemService;
+        this.itemMatchingService = itemMatchingService;
     }
 
     @PostMapping
@@ -124,6 +132,17 @@ public class ItemController {
 
         return itemService.searchItems(
                 keyword, type, category, location, pageable);
+    }
+
+    @GetMapping("/{id}/matches")
+    public List<ItemMatchResponse> getItemMatches(
+            @PathVariable Long id,
+            Authentication authentication) {
+
+        return itemMatchingService.findMatchesForCurrentUser(
+                id,
+                authentication.getName()
+        );
     }
 
 }

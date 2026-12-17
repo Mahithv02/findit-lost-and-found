@@ -42,18 +42,16 @@ public class SecurityConfig {
             SessionCreationPolicy.STATELESS))
 
    .authorizeHttpRequests(auth -> auth
-
-        .requestMatchers(HttpMethod.POST, "/api/users")
-        .permitAll()
-
-        .requestMatchers("/api/users/login")
-        .permitAll()
-
-        .requestMatchers("/api/health")
-        .permitAll()
-
-        .anyRequest()
-        .authenticated()
+        .requestMatchers(
+                HttpMethod.POST,
+                "/api/users",
+                "/api/users/login"
+        ).permitAll()
+        .requestMatchers(
+                HttpMethod.GET,
+                "/api/health"
+        ).permitAll()
+        .anyRequest().authenticated()
     )
 
     .addFilterBefore(
