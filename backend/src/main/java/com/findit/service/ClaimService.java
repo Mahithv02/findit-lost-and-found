@@ -127,11 +127,32 @@ public class ClaimService {
                     "This item is no longer available");
         }
 
-        claim.setStatus(decision);
+    claim.setStatus(decision);
 
-        if (decision == ClaimStatus.APPROVED) {
-            claim.getItem().setStatus(ItemStatus.RETURNED);
+    if (decision == ClaimStatus.APPROVED) {
+
+        // Mark the item as returned
+        Item item = claim.getItem();
+        item.setStatus(ItemStatus.RETURNED);
+
+        // Find all other pending claims for this item
+        List<Claim> otherPendingClaims =
+                claimRepository.findByItem_IdAndStatus(
+                        item.getId(),
+                        ClaimStatus.PENDING
+                );
+
+        // Reject all other pending claims
+        for (Claim otherClaim : otherPendingClaims) {
+
+            if (!otherClaim.getId().equals(claim.getId())) {
+                otherClaim.setStatus(ClaimStatus.REJECTED);
+            }
         }
+
+        // Save the updated claims
+        claimRepository.saveAll(otherPendingClaims);
+    }
 
         Claim savedClaim = claimRepository.save(claim);
 

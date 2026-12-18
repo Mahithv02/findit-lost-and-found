@@ -7,7 +7,15 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "claims")
+@Table(
+    name = "claims",
+    uniqueConstraints = {
+        @UniqueConstraint(
+            name = "uk_claim_item_claimant",
+            columnNames = {"item_id", "claimant_id"}
+        )
+    }
+)
 public class Claim {
 
     @Id
