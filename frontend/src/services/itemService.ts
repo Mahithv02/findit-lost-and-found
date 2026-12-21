@@ -31,3 +31,22 @@ export const getItems = async (
 
   return response.data
 }
+
+
+export interface CreateItemRequest {
+  title: string
+  description: string
+  category: string
+  type: ItemType
+  location: string
+  eventDate?: string
+  color?: string
+}
+
+export const createItem = async (
+  item: CreateItemRequest,
+): Promise<Item> => {
+  const response = await api.post<Item>('/items', item)
+  return response.data
+}
+

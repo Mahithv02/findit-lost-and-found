@@ -3,6 +3,7 @@ import AppLayout from './components/layout/AppLayout'
 import Login from './pages/LoginPage'
 import ProtectedRoute from './routes/ProtectedRoute'
 import BrowseItems from './pages/BrowseItemsPage'
+import ReportItemPage from './pages/ReportItemPage'
 
 function Home() {
   return (
@@ -240,7 +241,11 @@ function App() {
           />
         </Route>
         </Route>
-        <Route path="/report" element={<PlaceholderPage title="Report an Item" />} />
+        <Route
+          element={<ProtectedRoute />}
+        >
+          <Route path="/report" element={<ReportItemPage />} />
+        </Route>
         <Route path="/my-items" element={<PlaceholderPage title="My Items" />} />
         <Route path="*" element={<PlaceholderPage title="Page Not Found" />} />
       </Route>
