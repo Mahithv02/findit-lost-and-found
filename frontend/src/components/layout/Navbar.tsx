@@ -38,6 +38,14 @@ function Navbar() {
           <NavLink to="/report" className={navLinkClass}>
             Report an Item
           </NavLink>
+
+          <NavLink to="/my-claims" className={navLinkClass}>
+            My Claims
+          </NavLink>
+
+          <NavLink to="/received-claims" className={navLinkClass}>
+            Received Claims
+          </NavLink>
         </div>
 
         <Link

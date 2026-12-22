@@ -1,4 +1,5 @@
 
+import { Link } from 'react-router-dom'
 import type { Item } from '../../types/item'
 
 interface ItemCardProps {
@@ -37,7 +38,16 @@ function ItemCard({ item }: ItemCardProps) {
       <div className="mt-5 space-y-2 border-t border-slate-100 pt-4 text-sm text-slate-500">
         <p>Category: {item.category}</p>
         <p>Location: {item.location}</p>
-        <p>Event date: {item.eventDate}</p>
+        <p>Event date: {item.eventDate || 'Not specified'}</p>
+      </div>
+
+      <div className="mt-5 border-t border-slate-100 pt-4">
+        <Link
+          to={`/items/${item.id}`}
+          className="inline-flex rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
+        >
+          View Details
+        </Link>
       </div>
     </article>
   )

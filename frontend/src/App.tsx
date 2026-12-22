@@ -5,6 +5,9 @@ import ProtectedRoute from './routes/ProtectedRoute'
 import BrowseItems from './pages/BrowseItemsPage'
 import ReportItemPage from './pages/ReportItemPage'
 import MyItemsPage from './pages/MyItemsPage'
+import MyClaimsPage from './pages/MyClaimsPage'
+import ReceivedClaimsPage from './pages/ReceivedClaimsPage'
+import ItemDetailsPage from './pages/ItemDetailsPage'
 
 function Home() {
   return (
@@ -233,29 +236,32 @@ function App() {
       <Route element={<AppLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<PlaceholderPage title="Register" />} />
-        <Route element={<ProtectedRoute />}>
-        <Route element={<ProtectedRoute />}>
-          <Route
-            path="/items"
-            element={<BrowseItems />}
-          />
-        </Route>
-        </Route>
         <Route
-          element={<ProtectedRoute />}
-        >
+          path="/register"
+          element={<PlaceholderPage title="Register" />}
+        />
+
+        <Route element={<ProtectedRoute />}>
+          <Route path="/items" element={<BrowseItems />} />
           <Route path="/report" element={<ReportItemPage />} />
-        </Route>
-        <Route
-          element={<ProtectedRoute />}
-        >
           <Route path="/my-items" element={<MyItemsPage />} />
+          <Route path="/items/:id" element={<ItemDetailsPage />} />
+          <Route path="/my-claims" element={<MyClaimsPage />} />
         </Route>
-        <Route path="*" element={<PlaceholderPage title="Page Not Found" />} />
+
+        <Route
+          path="*"
+          element={<PlaceholderPage title="Page Not Found" />}
+        />
+
+        <Route
+          path="/received-claims"
+          element={<ReceivedClaimsPage />}
+        />
       </Route>
     </Routes>
   )
 }
 
 export default App
+

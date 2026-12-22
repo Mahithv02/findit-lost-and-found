@@ -55,6 +55,12 @@ export const getMyItems = async (): Promise<Item[]> => {
   return response.data
 }
 
+export const getItemById = async (id: number): Promise<Item> => {
+  const response = await api.get<Item>(`/items/${id}`)
+  return response.data
+}
+
+
 
 export interface UpdateItemRequest {
   title: string
