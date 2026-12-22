@@ -202,7 +202,7 @@ function ItemDetailsPage() {
           </div>
         </article>
 
-        {canClaim && (
+        {canSubmitClaim  && (
           <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
             <h2 className="text-xl font-bold text-slate-900">
               {claim?.status === 'REJECTED'
