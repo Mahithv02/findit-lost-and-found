@@ -50,3 +50,29 @@ export const createItem = async (
   return response.data
 }
 
+export const getMyItems = async (): Promise<Item[]> => {
+  const response = await api.get<Item[]>('/items/my-items')
+  return response.data
+}
+
+
+export interface UpdateItemRequest {
+  title: string
+  description: string
+  category: string
+  location: string
+  eventDate?: string
+  color?: string
+}
+
+export const updateItem = async (
+  id: number,
+  item: UpdateItemRequest,
+): Promise<Item> => {
+  const response = await api.put<Item>(`/items/${id}`, item)
+  return response.data
+}
+
+export const deleteItem = async (id: number): Promise<void> => {
+  await api.delete(`/items/${id}`)
+}

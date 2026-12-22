@@ -4,6 +4,7 @@ import Login from './pages/LoginPage'
 import ProtectedRoute from './routes/ProtectedRoute'
 import BrowseItems from './pages/BrowseItemsPage'
 import ReportItemPage from './pages/ReportItemPage'
+import MyItemsPage from './pages/MyItemsPage'
 
 function Home() {
   return (
@@ -246,7 +247,11 @@ function App() {
         >
           <Route path="/report" element={<ReportItemPage />} />
         </Route>
-        <Route path="/my-items" element={<PlaceholderPage title="My Items" />} />
+        <Route
+          element={<ProtectedRoute />}
+        >
+          <Route path="/my-items" element={<MyItemsPage />} />
+        </Route>
         <Route path="*" element={<PlaceholderPage title="Page Not Found" />} />
       </Route>
     </Routes>
