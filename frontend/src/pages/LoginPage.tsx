@@ -1,19 +1,25 @@
 
-import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useState, type SyntheticEvent } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { loginUser } from '../services/authService'
 import { useAuth } from '../context/AuthContext'
 
 function Login() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { login } = useAuth()
+
+  const registrationSuccess =
+    location.state?.registrationSuccess === true
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (
+    event: SyntheticEvent<HTMLFormElement>,
+  ) => {
     event.preventDefault()
     setError('')
     setLoading(true)
@@ -52,6 +58,16 @@ function Login() {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
+
+          {registrationSuccess && (
+            <p
+              role="status"
+              className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700"
+            >
+              Account created successfully! Please sign in with your credentials.
+            </p>
+          )}
+
           <div>
             <label
               htmlFor="email"

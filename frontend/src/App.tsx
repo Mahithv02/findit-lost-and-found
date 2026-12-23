@@ -8,6 +8,7 @@ import MyItemsPage from './pages/MyItemsPage'
 import MyClaimsPage from './pages/MyClaimsPage'
 import ReceivedClaimsPage from './pages/ReceivedClaimsPage'
 import ItemDetailsPage from './pages/ItemDetailsPage'
+import RegisterPage from './pages/RegisterPage'
 
 function Home() {
   return (
@@ -238,7 +239,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route
           path="/register"
-          element={<PlaceholderPage title="Register" />}
+          element={<RegisterPage />}
         />
 
         <Route element={<ProtectedRoute />}>
