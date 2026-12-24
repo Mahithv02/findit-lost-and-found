@@ -19,6 +19,11 @@ public interface ClaimRepository extends JpaRepository<Claim, Long> {
 
     boolean existsByItem_IdAndClaimant_Email(Long itemId, String email);
 
+    Optional<Claim> findByItem_IdAndClaimant_Email(
+        Long itemId,
+        String email
+    );
+
     List<Claim> findByItem_User_Email(String email);
 
     List<Claim> findByItem_User_EmailAndStatus(

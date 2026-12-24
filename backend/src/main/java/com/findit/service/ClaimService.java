@@ -1,3 +1,4 @@
+
 package com.findit.service;
 
 import com.findit.dto.ClaimResponse;
@@ -7,7 +8,9 @@ import com.findit.exception.ResourceNotFoundException;
 import com.findit.repository.ClaimRepository;
 import com.findit.repository.ItemRepository;
 import com.findit.repository.UserRepository;
+
 import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +31,7 @@ public class ClaimService {
         this.userRepository = userRepository;
     }
 
+    // Submit a new claim or resubmit a previously rejected claim.
     @Transactional
     public ClaimResponse submitClaim(
             Long itemId,
@@ -57,12 +61,42 @@ public class ClaimService {
                     "You cannot claim your own item");
         }
 
-        if (claimRepository.existsByItem_IdAndClaimant_Email(
-                itemId, email)) {
-            throw new IllegalArgumentException(
-                    "You have already submitted a claim for this item");
+        var existingClaim = claimRepository
+                .findByItem_IdAndClaimant_Email(itemId, email);
+
+        if (existingClaim.isPresent()) {
+
+            Claim claim = existingClaim.get();
+
+            if (claim.getStatus() == ClaimStatus.PENDING) {
+                throw new IllegalArgumentException(
+                        "Your claim is already under review");
+            }
+
+            if (claim.getStatus() == ClaimStatus.APPROVED) {
+                throw new IllegalArgumentException(
+                        "Your claim has already been approved");
+            }
+
+            // Resubmit the existing rejected claim.
+            claim.setMessage(request.getMessage());
+            claim.setStatus(ClaimStatus.PENDING);
+
+            Claim updatedClaim = claimRepository.save(claim);
+
+            return new ClaimResponse(
+                    updatedClaim.getId(),
+                    item.getId(),
+                    item.getTitle(),
+                    claimant.getId(),
+                    claimant.getName(),
+                    updatedClaim.getMessage(),
+                    updatedClaim.getStatus(),
+                    updatedClaim.getCreatedAt()
+            );
         }
 
+        // Create a new claim when no previous claim exists.
         Claim claim = new Claim();
         claim.setItem(item);
         claim.setClaimant(claimant);
@@ -82,24 +116,26 @@ public class ClaimService {
         );
     }
 
+    // Get claims received by the logged-in item owner.
     @Transactional(readOnly = true)
     public List<ClaimResponse> getReceivedClaims(String email) {
 
-    return claimRepository.findByItem_User_Email(email)
-            .stream()
-            .map(claim -> new ClaimResponse(
-                    claim.getId(),
-                    claim.getItem().getId(),
-                    claim.getItem().getTitle(),
-                    claim.getClaimant().getId(),
-                    claim.getClaimant().getName(),
-                    claim.getMessage(),
-                    claim.getStatus(),
-                    claim.getCreatedAt()
-            ))
-            .toList();
+        return claimRepository.findByItem_User_Email(email)
+                .stream()
+                .map(claim -> new ClaimResponse(
+                        claim.getId(),
+                        claim.getItem().getId(),
+                        claim.getItem().getTitle(),
+                        claim.getClaimant().getId(),
+                        claim.getClaimant().getName(),
+                        claim.getMessage(),
+                        claim.getStatus(),
+                        claim.getCreatedAt()
+                ))
+                .toList();
     }
 
+    // Approve or reject a pending claim.
     @Transactional
     public ClaimResponse reviewClaim(
             Long claimId,
@@ -108,6 +144,7 @@ public class ClaimService {
 
         if (decision != ClaimStatus.APPROVED &&
                 decision != ClaimStatus.REJECTED) {
+
             throw new IllegalArgumentException(
                     "Invalid claim decision");
         }
@@ -127,32 +164,28 @@ public class ClaimService {
                     "This item is no longer available");
         }
 
-    claim.setStatus(decision);
+        claim.setStatus(decision);
 
-    if (decision == ClaimStatus.APPROVED) {
+        if (decision == ClaimStatus.APPROVED) {
 
-        // Mark the item as returned
-        Item item = claim.getItem();
-        item.setStatus(ItemStatus.RETURNED);
+            Item item = claim.getItem();
+            item.setStatus(ItemStatus.RETURNED);
 
-        // Find all other pending claims for this item
-        List<Claim> otherPendingClaims =
-                claimRepository.findByItem_IdAndStatus(
-                        item.getId(),
-                        ClaimStatus.PENDING
-                );
+            List<Claim> otherPendingClaims =
+                    claimRepository.findByItem_IdAndStatus(
+                            item.getId(),
+                            ClaimStatus.PENDING
+                    );
 
-        // Reject all other pending claims
-        for (Claim otherClaim : otherPendingClaims) {
+            for (Claim otherClaim : otherPendingClaims) {
 
-            if (!otherClaim.getId().equals(claim.getId())) {
-                otherClaim.setStatus(ClaimStatus.REJECTED);
+                if (!otherClaim.getId().equals(claim.getId())) {
+                    otherClaim.setStatus(ClaimStatus.REJECTED);
+                }
             }
-        }
 
-        // Save the updated claims
-        claimRepository.saveAll(otherPendingClaims);
-    }
+            claimRepository.saveAll(otherPendingClaims);
+        }
 
         Claim savedClaim = claimRepository.save(claim);
 
@@ -168,21 +201,22 @@ public class ClaimService {
         );
     }
 
+    // Get claims submitted by the logged-in claimant.
     @Transactional(readOnly = true)
     public List<ClaimResponse> getMyClaims(String email) {
 
-    return claimRepository.findByClaimant_Email(email)
-            .stream()
-            .map(claim -> new ClaimResponse(
-                    claim.getId(),
-                    claim.getItem().getId(),
-                    claim.getItem().getTitle(),
-                    claim.getClaimant().getId(),
-                    claim.getClaimant().getName(),
-                    claim.getMessage(),
-                    claim.getStatus(),
-                    claim.getCreatedAt()
-            ))
-            .toList();
+        return claimRepository.findByClaimant_Email(email)
+                .stream()
+                .map(claim -> new ClaimResponse(
+                        claim.getId(),
+                        claim.getItem().getId(),
+                        claim.getItem().getTitle(),
+                        claim.getClaimant().getId(),
+                        claim.getClaimant().getName(),
+                        claim.getMessage(),
+                        claim.getStatus(),
+                        claim.getCreatedAt()
+                ))
+                .toList();
     }
 }
