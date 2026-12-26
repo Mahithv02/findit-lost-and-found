@@ -10,7 +10,9 @@ function Login() {
   const { login } = useAuth()
 
   const registrationSuccess =
-    location.state?.registrationSuccess === true
+  location.state?.registrationSuccess === true
+
+  const logoutSuccess = location.state?.logoutSuccess === true
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -58,6 +60,14 @@ function Login() {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
+          {logoutSuccess && (
+            <p
+              role="status"
+              className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700"
+            >
+              You have been logged out successfully.
+            </p>
+          )}
 
           {registrationSuccess && (
             <p

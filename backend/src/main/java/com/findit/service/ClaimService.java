@@ -31,7 +31,6 @@ public class ClaimService {
         this.userRepository = userRepository;
     }
 
-    // Submit a new claim or resubmit a previously rejected claim.
     @Transactional
     public ClaimResponse submitClaim(
             Long itemId,
@@ -96,7 +95,6 @@ public class ClaimService {
             );
         }
 
-        // Create a new claim when no previous claim exists.
         Claim claim = new Claim();
         claim.setItem(item);
         claim.setClaimant(claimant);
@@ -116,7 +114,6 @@ public class ClaimService {
         );
     }
 
-    // Get claims received by the logged-in item owner.
     @Transactional(readOnly = true)
     public List<ClaimResponse> getReceivedClaims(String email) {
 
@@ -135,7 +132,6 @@ public class ClaimService {
                 .toList();
     }
 
-    // Approve or reject a pending claim.
     @Transactional
     public ClaimResponse reviewClaim(
             Long claimId,
@@ -201,7 +197,7 @@ public class ClaimService {
         );
     }
 
-    // Get claims submitted by the logged-in claimant.
+    
     @Transactional(readOnly = true)
     public List<ClaimResponse> getMyClaims(String email) {
 

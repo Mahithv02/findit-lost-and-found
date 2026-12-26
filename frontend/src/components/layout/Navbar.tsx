@@ -15,7 +15,9 @@ function Navbar() {
 
   const handleLogout = () => {
     logout()
-    navigate('/login')
+    navigate('/login', {
+    state: { logoutSuccess: true },
+})
   }
 
   return (
