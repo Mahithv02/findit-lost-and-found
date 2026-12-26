@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getItemById } from '../services/itemService'
 import { getMyClaims, submitClaim } from '../services/claimService'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/useAuth'
 import type { Item } from '../types/item'
 import type { Claim } from '../types/claim'
 

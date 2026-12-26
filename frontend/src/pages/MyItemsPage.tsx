@@ -30,24 +30,35 @@ function MyItemsPage() {
   const [saving, setSaving] = useState(false)
   const [deletingId, setDeletingId] = useState<number | null>(null)
 
-  const fetchMyItems = async () => {
-    try {
-      setLoading(true)
-      setError('')
+ useEffect(() => {
+  let isActive = true
 
+  const loadItems = async () => {
+    try {
       const data = await getMyItems()
-      setItems(data)
+
+      if (isActive) {
+        setItems(data)
+      }
     } catch (err) {
       console.error('Failed to fetch my items:', err)
-      setError('Unable to load your items. Please try again.')
+
+      if (isActive) {
+        setError('Unable to load your items. Please try again.')
+      }
     } finally {
-      setLoading(false)
+      if (isActive) {
+        setLoading(false)
+      }
     }
   }
 
-  useEffect(() => {
-    fetchMyItems()
-  }, [])
+  void loadItems()
+
+  return () => {
+    isActive = false
+  }
+}, [])
 
   const handleEdit = (item: Item) => {
     setEditingItem(item)

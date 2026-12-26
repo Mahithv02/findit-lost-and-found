@@ -12,20 +12,32 @@ function ReceivedClaimsPage() {
   const [error, setError] = useState('')
   const [processingClaimId, setProcessingClaimId] = useState<number | null>(null)
 
-  const fetchClaims = async () => {
-    try {
-      setError('')
-      const data = await getReceivedClaims()
-      setClaims(data)
-    } catch {
-      setError('Unable to load received claims. Please try again.')
-    } finally {
-      setLoading(false)
-    }
-  }
-
   useEffect(() => {
-    fetchClaims()
+    let isActive = true
+
+    const loadClaims = async () => {
+      try {
+        const data = await getReceivedClaims()
+
+        if (isActive) {
+          setClaims(data)
+        }
+      } catch {
+        if (isActive) {
+          setError('Unable to load received claims. Please try again.')
+        }
+      } finally {
+        if (isActive) {
+          setLoading(false)
+        }
+      }
+    }
+
+    void loadClaims()
+
+    return () => {
+      isActive = false
+    }
   }, [])
 
   const handleReview = async (
